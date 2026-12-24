@@ -1,0 +1,26 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+packaging/vendor/
+*.partial.docx
+.venv-build/
+
+# Documents, samples and conversion logs stay local
+*.pdf
+*.docx
+conversions.jsonl
+
+# Secrets, logs, OS and editor files
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
