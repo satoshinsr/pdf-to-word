@@ -2,7 +2,7 @@
 
 Turns PDFs into Word documents you can edit, including scans. It keeps working on Windows PCs where Application Control blocks the usual PDF library.
 
-[How it works](docs/HOW_IT_WORKS.md) · [Build log](docs/BUILD_LOG.md) · [Licence](LICENSE)
+[How it works](docs/HOW_IT_WORKS.md) · [Field guide](docs/FIELD_GUIDE.md) · [Build log](docs/BUILD_LOG.md) · [Licence](LICENSE)
 
 ```powershell
 pdf-to-word report.pdf
