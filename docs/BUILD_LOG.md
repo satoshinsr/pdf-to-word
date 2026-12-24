@@ -28,3 +28,9 @@ With Python 3.10, Tesseract and Poppler, 178 tests passed. One was skipped becau
 A generated digital PDF went through pdf2docx, and a generated scan went through OCR. The tool refused to overwrite an existing file, as it should.
 
 The Windows packaging script, the installer and the signing step were not run for this version.
+
+## Checked on Windows 11
+
+24 December 2026, Python 3.14.6, with Tesseract and Poppler installed and the newest version of each package: 179 tests passed and none were skipped. PyMuPDF loaded normally on that PC, so the policy block was still simulated. With `PDF_TO_WORD_DISABLE_BACKENDS=pymupdf` set, a generated PDF was converted by pdfplumber instead of pdf2docx.
+
+`pyproject.toml` now sets `pythonpath`, because plain `pytest` failed with `No module named 'pdf_to_word'` unless the package was installed.

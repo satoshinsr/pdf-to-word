@@ -81,10 +81,41 @@ Start with `pdf-to-word doctor`. It lists each library and program, and the poli
 
 ```powershell
 python -m pip install ".[test]"
-python -m pytest
+pytest
 ```
 
+Run it from the repository root. `pythonpath = ["src"]` in `pyproject.toml` lets the tests import the package without a `PYTHONPATH`.
+
 The tests create their own PDFs, so none are stored here. Those that need Tesseract, Poppler, a display or Windows skip themselves when it is missing.
+
+### What the tests need
+
+| Package | Used for |
+| --- | --- |
+| reportlab | Draws the sample PDFs. Only the tests use it |
+| pdf2docx, PyMuPDF | Backend 1 |
+| pdfplumber, python-docx | Backend 2. python-docx also writes the OCR output |
+| pdf2image, pytesseract, Pillow | Backend 3 |
+| pypdfium2 | Draws page regions for pictures |
+
+pip installs all of these. Tesseract and Poppler are separate programs:
+
+```powershell
+winget install UB-Mannheim.TesseractOCR
+winget install oschwartz10612.Poppler
+```
+
+Put Poppler on `PATH`, because `requires_poppler` in `tests/conftest.py` looks nowhere else. Tesseract is found on `PATH`, in its usual install folder, or through `PDF_TO_WORD_TESSERACT_CMD`. A run without them still passes, but it has not tested OCR, so read the skip list that pytest prints at the end.
+
+### When PyMuPDF is blocked
+
+PyMuPDF loads a compiled file, `pymupdf._extra`. Under Application Control (WDAC), Windows can refuse it:
+
+```text
+DLL load failed while importing _extra: An Application Control policy has blocked this file.
+```
+
+`probe()` in `backends.py` catches that once, marks PyMuPDF and pdf2docx as blocked, and logs a warning. `_run_digital()` then uses pdfplumber. If the policy only stops the file later, in the middle of a conversion, `mark_failed()` records it and the same fallback follows. Scans go to Poppler and Tesseract, which don't use PyMuPDF.
 
 To see how a blocked PC behaves without having one:
 
@@ -109,6 +140,6 @@ Keep two rules. Never open the source PDF for writing, and always write output t
 - OCR errors are not marked. Proofread anything that came from a scan.
 - With one worker, a PDF that crashes the library stops the batch. Use `--workers 2` or more for files you don't trust.
 - An unsigned packaged build may be blocked too, since a strict policy checks every DLL in it.
-- The original was built and used on Windows 11. This version was tested in a Linux container: 178 tests passed on Python 3.10 with one skipped, and 175 passed on 3.13 with four skipped.
+- On Windows 11 with Python 3.14, Tesseract and Poppler, all 179 tests passed. In a Linux container, 178 passed on Python 3.10 with one skipped, and 175 passed on 3.13 with four skipped.
 - Application Control was simulated in those tests. This version has not been run on a PC with the policy switched on.
 - The Windows build script, the installer, code signing and real drag and drop were not checked again. macOS is untested.

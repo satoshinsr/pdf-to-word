@@ -41,6 +41,7 @@ pdf-to-word-gui = "pdf_to_word.gui:main"
 where = ["src"]
 
 [tool.pytest.ini_options]
+pythonpath = ["src"]
 testpaths = ["tests"]
 addopts = "-ra"
 markers = [

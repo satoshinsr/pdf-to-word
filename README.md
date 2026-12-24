@@ -65,10 +65,20 @@ The JSON names the `method` that was used, and gives a `fallback_reason` if an e
 
 ```powershell
 python -m pip install ".[test]"
-python -m pytest
+pytest
 ```
 
-The sample PDFs are generated during the run. If several OCR tests run at once and seem to hang, set `OMP_THREAD_LIMIT=1`; Tesseract's threads can fight over a small number of cores.
+`pyproject.toml` puts `src` on the import path, so there is no `PYTHONPATH` to set. The `test` extra adds pytest and reportlab, which draws the sample PDFs during the run. The runtime packages come with it: pdf2docx, PyMuPDF, python-docx, pdfplumber, pypdfium2, pdf2image, pytesseract and Pillow.
+
+The OCR tests run the real Tesseract and Poppler programs, and skip themselves if either is missing. With both installed on Windows 11, all 179 tests pass and none are skipped.
+
+If several OCR tests run at once and seem to hang, set `OMP_THREAD_LIMIT=1`; Tesseract's threads can fight over a small number of cores.
+
+## When Windows blocks PyMuPDF
+
+Application Control (WDAC) can refuse to load PyMuPDF's compiled file, `pymupdf._extra`. The error reads `DLL load failed while importing _extra: An Application Control policy has blocked this file`. pdf2docx needs PyMuPDF, so it goes too.
+
+You don't have to change anything. PDFs with real text fall back to pdfplumber, and scans go to OCR, which never used PyMuPDF. `pdf-to-word doctor` shows the block. To skip the load attempt altogether, set `PDF_TO_WORD_DISABLE_BACKENDS=pymupdf`. The [field guide](docs/FIELD_GUIDE.md#when-pymupdf-is-blocked) has the details.
 
 ## Project layout
 
@@ -90,7 +100,7 @@ The two digital backends won't give you the same file, because pdf2docx has its 
 
 With one worker, a PDF that crashes the library stops the whole batch. Use two or more if you don't trust the files. An unsigned packaged build may also be blocked, because a strict policy checks every DLL inside it.
 
-Built and tested on Windows 11. The tests for this version ran in a Linux container, so the Windows-only parts were not rechecked. macOS is untested, although the code looks for the tools in their usual places there.
+Built and tested on Windows 11. The test suite passes there and in a Linux container. The packaging script and installer were not rechecked for this version. macOS is untested, although the code looks for the tools in their usual places there.
 
 ## Licence
 

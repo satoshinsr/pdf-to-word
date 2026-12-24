@@ -24,3 +24,8 @@ conversions.jsonl
 Thumbs.db
 .idea/
 .vscode/
+
+# Caches, build output and local reports
+.ruff_cache/
+.mypy_cache/
+NESR_*
