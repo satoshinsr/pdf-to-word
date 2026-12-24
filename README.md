@@ -2,12 +2,23 @@
 
 Turns PDFs into Word documents you can edit, including scans. It keeps working on Windows PCs where Application Control blocks the usual PDF library.
 
+[How it works](docs/HOW_IT_WORKS.md) · [Build log](docs/BUILD_LOG.md) · [Licence](LICENSE)
+
 ```powershell
 pdf-to-word report.pdf
 pdf-to-word scans\ --recursive --output-dir word --workers 4
 pdf-to-word --watch inbox
 pdf-to-word doctor
 ```
+
+## Demo
+
+There is no screenshot yet. When there is, it goes in [`docs/assets/`](docs/assets/):
+
+- `docs/assets/before-after.png`: a PDF page next to the Word file made from it
+- `docs/assets/gui.png`: the `pdf-to-word-gui` window
+
+Use a made-up document, and check that no user name or folder path is visible. To show the image, replace this section's text with `![PDF page and the Word result](docs/assets/before-after.png)`.
 
 ## Three ways to read a PDF
 
